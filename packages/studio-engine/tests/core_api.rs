@@ -122,6 +122,7 @@ async fn health_system_status_and_storage_routes_match_contract() {
     assert!(s_json["stats"]["total_generations"].is_i64());
 
     let storage = app
+        .clone()
         .oneshot(
             Request::get("/api/v1/system/storage")
                 .header(header::HOST, "127.0.0.1:6868")
@@ -133,6 +134,30 @@ async fn health_system_status_and_storage_routes_match_contract() {
     assert_eq!(storage.status(), StatusCode::OK);
     let st_json = read_json(storage).await;
     assert!(st_json["total_bytes"].is_u64());
+    assert!(st_json.get("envs").is_some());
+    assert!(st_json.get("ffmpeg_available").is_some());
+
+    let tray_storage = app
+        .oneshot(
+            Request::get("/api/v1/system/storage?scope=tray")
+                .header(header::HOST, "127.0.0.1:6868")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(tray_storage.status(), StatusCode::OK);
+    let tst_json = read_json(tray_storage).await;
+    assert!(tst_json["hf_home"].is_object());
+    assert!(tst_json["outputs"].is_object());
+    assert!(tst_json["total_bytes"].is_u64());
+    assert!(tst_json.get("disk").is_some());
+    assert!(tst_json.get("envs").is_none());
+    assert!(tst_json.get("uv_cache").is_none());
+    assert!(tst_json.get("runtimes").is_none());
+    assert!(tst_json.get("voices").is_none());
+    assert!(tst_json.get("data_dir").is_none());
+    assert!(tst_json.get("ffmpeg_available").is_none());
 
     state.queue.stop().await;
     state.db.close().await;
