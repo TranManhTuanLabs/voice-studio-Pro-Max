@@ -569,6 +569,7 @@ impl EnvProvisioner {
                 venv_dir.to_string_lossy().into_owned(),
                 "--python".to_string(),
                 driver.manifest.python.clone(),
+                "--seed".to_string(),
             ],
         )
         .await?;
