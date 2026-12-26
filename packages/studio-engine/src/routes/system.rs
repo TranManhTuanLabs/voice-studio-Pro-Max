@@ -492,6 +492,7 @@ async fn system_diagnostics(
         .collect();
 
     let (sea_lib, sea_data) = resolve_sea_g2p_runtime(&cfg);
+    let (espeak_lib, espeak_data) = resolve_espeak_ng_dylib(&cfg);
     Ok(Json(json!({
         "app_version": env!("CARGO_PKG_VERSION"),
         "os_info": detect_os_version_info(),
@@ -507,7 +508,7 @@ async fn system_diagnostics(
             "ffmpeg": has_ffmpeg(),
             "uv": resolve_uv_binary().is_ok(),
             "ort": resolve_ort_dylib(&cfg).is_some(),
-            "espeak_ng": resolve_espeak_ng_dylib(&cfg).0.is_some(),
+            "espeak_ng": espeak_lib.is_some() && (!cfg!(windows) || espeak_data.is_some()),
             "sea_g2p": sea_lib.is_some() && sea_data.is_some(),
         },
         "pool": pool_status,

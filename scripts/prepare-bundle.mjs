@@ -94,8 +94,12 @@ function parseArgs(argv) {
   return opts;
 }
 
-function runOrThrow(cmd, args, cwd = REPO_ROOT) {
-  const res = spawnSync(cmd, args, { cwd, stdio: "inherit" });
+function runOrThrow(cmd, args, cwd = REPO_ROOT, extraEnv = null) {
+  const res = spawnSync(cmd, args, {
+    cwd,
+    stdio: "inherit",
+    ...(extraEnv ? { env: { ...process.env, ...extraEnv } } : {}),
+  });
   if (res.error) {
     throw res.error;
   }
@@ -447,14 +451,35 @@ function stageNativeWorkers(opts) {
   const isWin = opts.target.includes("windows");
   const ext = isWin ? ".exe" : "";
   console.log(`[prepare-bundle] Building native workers for ${opts.target}`);
-  runOrThrow("cargo", [
-    "build",
-    "--release",
-    "--target",
-    opts.target,
-    "--manifest-path",
-    "packages/native-worker/Cargo.toml",
-  ]);
+  const nativeEnv = opts.target.startsWith("x86_64-")
+    ? {
+        GGML_NATIVE: "OFF",
+        GGML_SSE42: "ON",
+        GGML_AVX: "ON",
+        GGML_AVX2: "ON",
+        GGML_FMA: "ON",
+        GGML_F16C: "ON",
+        GGML_BMI2: "ON",
+        GGML_AVX_VNNI: "OFF",
+        GGML_AVX512: "OFF",
+        GGML_AVX512_VBMI: "OFF",
+        GGML_AVX512_VNNI: "OFF",
+        GGML_AVX512_BF16: "OFF",
+      }
+    : null;
+  runOrThrow(
+    "cargo",
+    [
+      "build",
+      "--release",
+      "--target",
+      opts.target,
+      "--manifest-path",
+      "packages/native-worker/Cargo.toml",
+    ],
+    REPO_ROOT,
+    nativeEnv,
+  );
   for (const binName of NATIVE_WORKER_BINS) {
     const builtPath = path.join(
       REPO_ROOT,

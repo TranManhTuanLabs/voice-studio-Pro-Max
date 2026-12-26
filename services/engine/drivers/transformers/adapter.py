@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import contextlib
 import gc
+import os
+import shutil
+import subprocess
 import wave
 from pathlib import Path
 from typing import Any
@@ -34,6 +37,54 @@ def _write_wav(path: Path, audio: Any, sample_rate: int) -> float:
         wf.setframerate(sample_rate)
         wf.writeframes(pcm16.tobytes())
     return float(len(pcm16) / max(sample_rate, 1))
+
+
+def _load_audio_16k_mono(audio_path: str) -> Any:
+    import numpy as np
+
+    ffmpeg_bin = os.environ.get("VOICE_STUDIO_FFMPEG_BIN", "").strip()
+    if ffmpeg_bin and not Path(ffmpeg_bin).is_file():
+        ffmpeg_bin = ""
+    if not ffmpeg_bin:
+        ffmpeg_bin = shutil.which("ffmpeg") or ""
+
+    if ffmpeg_bin:
+        proc = subprocess.run(
+            [
+                ffmpeg_bin,
+                "-v",
+                "error",
+                "-nostdin",
+                "-i",
+                audio_path,
+                "-ar",
+                "16000",
+                "-ac",
+                "1",
+                "-f",
+                "f32le",
+                "-",
+            ],
+            capture_output=True,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout:
+            audio = np.frombuffer(proc.stdout, dtype=np.float32).copy()
+            return {"array": audio, "sampling_rate": 16000}
+
+    if Path(audio_path).suffix.lower() == ".wav":
+        with wave.open(audio_path, "rb") as wf:
+            channels = wf.getnchannels()
+            sample_width = wf.getsampwidth()
+            sr = wf.getframerate()
+            raw = wf.readframes(wf.getnframes())
+        if sample_width == 2:
+            arr = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+            if channels > 1:
+                arr = arr.reshape(-1, channels).mean(axis=1)
+            return {"array": arr, "sampling_rate": sr}
+
+    return audio_path
 
 
 class Adapter(BaseTTSAdapter, BaseSTTAdapter, BaseMusicAdapter):
@@ -140,15 +191,16 @@ class Adapter(BaseTTSAdapter, BaseSTTAdapter, BaseMusicAdapter):
             raise RuntimeError("Transformers STT pipeline is not loaded")
         import torch
 
+        audio_input = _load_audio_16k_mono(req.audio_path)
         kwargs: dict[str, Any] = {"return_timestamps": True, "chunk_length_s": 30}
         if req.language:
             kwargs["generate_kwargs"] = {"language": req.language, "task": req.task}
         with torch.inference_mode():
             try:
-                out = self._pipe(req.audio_path, **kwargs)
+                out = self._pipe(audio_input, **kwargs)
             except TypeError:
                 kwargs.pop("chunk_length_s", None)
-                out = self._pipe(req.audio_path, **kwargs)
+                out = self._pipe(audio_input, **kwargs)
         chunks = out.get("chunks") or []
         segments = [
             {
