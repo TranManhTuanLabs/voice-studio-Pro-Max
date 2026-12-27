@@ -1063,7 +1063,7 @@ export const viDict: LocaleDict = {
   bugReportModalTitle: "Báo cáo lỗi",
   bugReportModalDesc: "Kiểm tra hoặc bổ sung mô tả lỗi bên dưới trước khi sao chép hoặc gửi báo cáo.",
   bugReportCollecting: "Đang thu thập thông tin lỗi...",
-  bugReportEditHint: "Đường dẫn cá nhân và token đã được ẩn tự động. Bạn có thể ghi thêm các bước tái hiện ở trên.",
+  bugReportEditHint: "Bạn có thể bổ sung thêm mô tả chi tiết lỗi để chúng tôi dễ dàng dự đoán và fix lỗi.",
   bugReportCopyBtn: "Sao chép",
   bugReportCopiedBtn: "Đã sao chép",
   bugReportOpenTelegram: "Nhóm Telegram",

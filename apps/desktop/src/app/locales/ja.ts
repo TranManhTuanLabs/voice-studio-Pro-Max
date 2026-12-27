@@ -1036,7 +1036,7 @@ export const jaDict: LocaleDict = {
   bugReportModalTitle: "不具合を報告",
   bugReportModalDesc: "コピーまたは送信する前に、以下の診断ログを確認・編集できます。",
   bugReportCollecting: "診断ログを収集中...",
-  bugReportEditHint: "個人情報を含むパスやトークンは自動で伏せられます。再現手順を上に追記できます。",
+  bugReportEditHint: "エラーの詳細な説明を追記いただくと、原因の特定と修正がスムーズになります。",
   bugReportCopyBtn: "レポートをコピー",
   bugReportCopiedBtn: "コピーしました",
   bugReportOpenTelegram: "Telegram グループ",

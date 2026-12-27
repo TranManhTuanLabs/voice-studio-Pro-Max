@@ -1046,7 +1046,7 @@ export const frDict: LocaleDict = {
   bugReportModalTitle: "Signaler un bug",
   bugReportModalDesc: "Vérifiez ou modifiez le journal de diagnostic ci-dessous avant de copier ou d'envoyer.",
   bugReportCollecting: "Collecte des journaux de diagnostic...",
-  bugReportEditHint: "Les chemins sensibles et jetons sont masqués automatiquement. Vous pouvez ajouter les étapes de reproduction ci-dessus.",
+  bugReportEditHint: "Vous pouvez ajouter une description plus détaillée de l'erreur pour nous aider à la diagnostiquer et la corriger plus rapidement.",
   bugReportCopyBtn: "Copier le rapport",
   bugReportCopiedBtn: "Copié",
   bugReportOpenTelegram: "Groupe Telegram",

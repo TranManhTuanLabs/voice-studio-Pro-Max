@@ -1034,7 +1034,7 @@ export const zhDict: LocaleDict = {
   bugReportModalTitle: "报告问题",
   bugReportModalDesc: "在复制或发送之前，请查看或补充以下已脱敏的诊断日志。",
   bugReportCollecting: "正在收集诊断日志...",
-  bugReportEditHint: "敏感路径和令牌已自动隐藏。您可以在上方补充复现步骤。",
+  bugReportEditHint: "您可以补充更详细的错误描述，帮助我们更快定位并修复问题。",
   bugReportCopyBtn: "复制报告",
   bugReportCopiedBtn: "已复制",
   bugReportOpenTelegram: "Telegram 交流群",

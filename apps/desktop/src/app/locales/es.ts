@@ -1046,7 +1046,7 @@ export const esDict: LocaleDict = {
   bugReportModalTitle: "Reportar error",
   bugReportModalDesc: "Revisa o edita el registro de diagnóstico antes de copiarlo o enviarlo.",
   bugReportCollecting: "Recopilando registros de diagnóstico...",
-  bugReportEditHint: "Las rutas sensibles y tokens se ocultan automáticamente. Puedes añadir los pasos para reproducirlo arriba.",
+  bugReportEditHint: "Puedes añadir una descripción más detallada del error para ayudarnos a diagnosticarlo y solucionarlo más rápido.",
   bugReportCopyBtn: "Copiar reporte",
   bugReportCopiedBtn: "Copiado",
   bugReportOpenTelegram: "Grupo de Telegram",

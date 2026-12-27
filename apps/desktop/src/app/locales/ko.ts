@@ -1036,7 +1036,7 @@ export const koDict: LocaleDict = {
   bugReportModalTitle: "버그 신고",
   bugReportModalDesc: "복사하거나 전송하기 전에 아래 진단 로그를 확인하거나 수정할 수 있습니다.",
   bugReportCollecting: "진단 로그 수집 중...",
-  bugReportEditHint: "민감한 경로와 토큰은 자동으로 가려집니다. 위에 재현 방법을 추가할 수 있습니다.",
+  bugReportEditHint: "오류에 대한 자세한 설명을 추가해 주시면 원인을 파악하고 수정하는 데 큰 도움이 됩니다.",
   bugReportCopyBtn: "리포트 복사",
   bugReportCopiedBtn: "복사됨",
   bugReportOpenTelegram: "Telegram 그룹",

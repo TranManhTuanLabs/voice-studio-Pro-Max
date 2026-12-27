@@ -1048,7 +1048,7 @@ export const enDict = {
   bugReportModalTitle: "Report Bug",
   bugReportModalDesc: "Review or edit the sanitized diagnostic log below before copying or sending.",
   bugReportCollecting: "Collecting diagnostic logs...",
-  bugReportEditHint: "Sensitive paths and tokens are redacted automatically. You can add steps to reproduce above.",
+  bugReportEditHint: "You can add a more detailed description of the error to help us diagnose and fix it faster.",
   bugReportCopyBtn: "Copy report",
   bugReportCopiedBtn: "Copied",
   bugReportOpenTelegram: "Telegram Group",
