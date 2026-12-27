@@ -6,6 +6,7 @@ import { AppShell } from "./app/AppShell";
 import { type NavTab, useNavStore } from "./app/nav";
 import { useThemeSync } from "./app/theme";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
+import { BugReportModal } from "./components/BugReportModal";
 import { installGlobalErrorReporting } from "./lib/bugReport";
 import { AudiobookPage } from "./features/audiobook/AudiobookPage";
 import { DialoguePage } from "./features/dialogue/DialoguePage";
@@ -116,6 +117,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Toast.Provider placement="bottom end" />
+      <BugReportModal />
       <AppErrorBoundary>
         <WorkspaceContent />
       </AppErrorBoundary>

@@ -4,7 +4,7 @@ import { Bug, Coffee, ExternalLink, RefreshCw } from "lucide-react";
 
 import { useT } from "../app/i18n";
 import { openExternalUrl } from "../lib/api";
-import { reportIssueToGitHub } from "../lib/bugReport";
+import { openBugReportModal } from "../lib/bugReport";
 import {
   APP_VERSION,
   type AvailableReleaseUpdate,
@@ -208,7 +208,8 @@ export function AboutModal({ isOpen, onOpenChange, initialUpdate = null }: About
                 <Button
                   variant="secondary"
                   onPress={() => {
-                    void reportIssueToGitHub();
+                    onOpenChange(false);
+                    openBugReportModal();
                   }}
                 >
                   <Bug className="h-4 w-4" />

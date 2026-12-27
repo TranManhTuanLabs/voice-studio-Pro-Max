@@ -31,8 +31,9 @@ import { AboutModal } from "./AboutModal";
 import { LocaleFlag } from "./LocaleFlag";
 import {
   clearStartupClientErrors,
+  openBugReportModal,
   recordClientError,
-  reportIssueToGitHub,
+  TELEGRAM_SUPPORT_URL,
   useDiagnosticsStore,
 } from "../lib/bugReport";
 import {
@@ -52,8 +53,6 @@ import {
   useProductionProgressStore,
 } from "../lib/api";
 import { checkLatestRelease } from "../lib/updateCheck";
-
-const TELEGRAM_SUPPORT_URL = "https://t.me/+cnKrptqQetg1NTY1";
 
 function TelegramIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -925,7 +924,7 @@ export function TopNavBar() {
               variant="ghost"
               aria-label={t("navBarReportBug")}
               onPress={() => {
-                void reportIssueToGitHub();
+                openBugReportModal();
               }}
               className="relative h-8 w-8 rounded-lg border border-danger/45 bg-danger/10 text-danger transition-colors hover:bg-danger/15"
             >
