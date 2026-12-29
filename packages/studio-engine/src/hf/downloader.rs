@@ -1377,7 +1377,10 @@ fn resolve_reconciled_model_driver(
     }
     let driver_missing = !registry.contains_key(&model.driver_id);
     let curated_upgrade = find_catalog_entry(&model.hf_repo_id).is_some();
-    if !(driver_missing || curated_upgrade) {
+    let unsupported_transformers = model.driver_id == "transformers"
+        && cfg_data.as_object().is_some_and(|o| !o.is_empty())
+        && !is_supported_transformers_config(&model.task_type, &cfg_data);
+    if !(driver_missing || curated_upgrade || unsupported_transformers) {
         return None;
     }
     let detected_task = classify_task(&model.hf_repo_id, None, &[], &cfg_data);
@@ -2087,6 +2090,30 @@ mod tests {
 
         let updated = db.get_model(&model.id).await.unwrap().unwrap();
         assert_eq!(updated.driver_id, "vieneu-tts");
+
+        // Verify community VieNeu-TTS fine-tune misrouted to `transformers` auto-heals.
+        let comm_dir = dir.path().join("hf").join("ngoc-huyen-vbee");
+        fs::create_dir_all(&comm_dir).unwrap();
+        fs::write(comm_dir.join("model.safetensors"), b"weights").unwrap();
+        fs::write(comm_dir.join("voices.json"), b"{}").unwrap();
+        fs::write(comm_dir.join("config.json"), r#"{"model_type":"qwen2"}"#).unwrap();
+        let comm_model = db
+            .insert_model(
+                "NCQ30M/ngoc-huyen-vbee",
+                "main",
+                "tts",
+                "transformers",
+                &comm_dir.to_string_lossy(),
+                1024,
+                "ready",
+            )
+            .await
+            .unwrap();
+        let repaired_comm = reconcile_installed_models_on_startup(&settings, &db, &hw).await;
+        assert_eq!(repaired_comm, 1);
+        let comm_updated = db.get_model(&comm_model.id).await.unwrap().unwrap();
+        assert_eq!(comm_updated.driver_id, "vieneu-tts");
+
         db.close().await;
     }
 
