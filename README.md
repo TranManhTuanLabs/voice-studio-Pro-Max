@@ -223,7 +223,19 @@ Automate your creative pipeline or give AI assistants a real voice. Connect any 
 ## Installation & Quick Start
 
 ### Option A: Pre-Built Desktop Installers (Recommended)
-1. Download the latest installer for your OS from [**GitHub Releases (Latest)**](https://github.com/nasa8x/voice-studio/releases/latest):
+
+**macOS via Homebrew** *(auto-detects Apple Silicon / Intel and clears Gatekeeper quarantine)*:
+
+```bash
+# Install
+brew install --cask nasa8x/tap/voice-studio-pro-max
+
+# Upgrade to the latest release
+brew upgrade --cask voice-studio-pro-max
+```
+
+Or download the latest installer manually:
+1. Grab the installer for your OS from [**GitHub Releases (Latest)**](https://github.com/nasa8x/voice-studio/releases/latest):
    - **macOS (Apple Silicon M1–M4):** `aarch64.dmg`
    - **macOS (Intel x64):** `x64.dmg`
    - **Windows (x64):** `x64-setup.exe`
