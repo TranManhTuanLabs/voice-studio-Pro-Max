@@ -36,37 +36,37 @@ export const VND_DONATE_TIERS: readonly VndDonateTier[] = [
   {
     id: "cafe",
     amountVnd: 30_000,
-    note: "Tang ly cafe - Voice Studio",
+    note: "Tang ly cafe",
     labelKey: "donateTierCafe",
   },
   {
     id: "pho",
     amountVnd: 50_000,
-    note: "Tang bat Pho - Voice Studio",
+    note: "Tang bat Pho",
     labelKey: "donateTierPho",
   },
   {
     id: "noodles",
     amountVnd: 100_000,
-    note: "Tang thung mi tom - Voice Studio",
+    note: "Tang thung mi tom",
     labelKey: "donateTierNoodles",
   },
   {
     id: "buffet",
     amountVnd: 500_000,
-    note: "Tang bua an Buffet - Voice Studio",
+    note: "Tang bua an Buffet",
     labelKey: "donateTierBuffet",
   },
   {
     id: "hotpot",
     amountVnd: 1_000_000,
-    note: "Tang bua lau - Voice Studio",
+    note: "Tang gia dinh ban bua lau",
     labelKey: "donateTierHotpot",
   },
   {
     id: "custom",
     amountVnd: null,
-    note: "Ung ho Voice Studio",
+    note: "Ung ho tac gia",
     labelKey: "donateTierCustom",
   },
 ] as const;
