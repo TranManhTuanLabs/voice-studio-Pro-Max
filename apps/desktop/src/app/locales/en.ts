@@ -1104,6 +1104,40 @@ export const enDict = {
   installModalGatedOpenSettings: "Open Settings",
   installModalGatedSwitchUngated: "Use {name} (No Token)",
   installModalGatedAck: "I understand this model requires a Hugging Face Token and accepted terms",
+
+  navBarDonate: "Support",
+  donateModalTitle: "Support Voice Studio Pro Max",
+  donateModalStory:
+    "I've spent a lot of time, effort, and real AI token costs building Voice Studio Pro Max as a completely free, unlimited tool. If this app has saved you time or brought real value to your work, a coffee or small meal from you goes a long way toward keeping it actively updated, bug-free, and free forever. Thank you so much!",
+  donateTabVnd: "VND · VietQR",
+  donateTabCrypto: "Crypto · ERC-20",
+  donateTierCafe: "Buy a coffee",
+  donateTierPho: "Treat a bowl of Pho",
+  donateTierNoodles: "Box of instant noodles",
+  donateTierBuffet: "A Buffet meal",
+  donateTierHotpot: "Family hotpot dinner",
+  donateTierCustom: "Custom amount",
+  donateCustomAmountLabel: "Custom amount (VND)",
+  donateCustomAmountPlaceholder: "Leave blank to enter in your banking app",
+  donateOpenAmountLabel: "Enter in banking app",
+  donateBankLabel: "Bank",
+  donateAccountNumberLabel: "Account No.",
+  donateAccountHolderLabel: "Account Holder",
+  donateAmountLabel: "Amount",
+  donateTransferNoteLabel: "Note",
+  donateQrScanHint: "Scan with any Vietnamese banking or e-wallet app supporting VietQR.",
+  donateCopiedToast: "Copied to clipboard",
+  donateCopyBtn: "Copy",
+  donateCopiedBtn: "Copied",
+  donateCryptoAddressLabel: "EVM Wallet Address (any token)",
+  donateCryptoNetworksLabel: "Supported EVM networks",
+  donateCryptoAnyTokenHint:
+    "Accepts USDT, USDC, ETH, BNB, or any ERC-20/EVM token. Tip: Base, Arbitrum, Polygon, or BNB Chain keep gas fees near zero.",
+  donateCryptoWarning:
+    "Only send over EVM-compatible networks listed above. Do not send via Tron (TRC-20), Solana, or Bitcoin.",
+  donateCryptoNowPaymentsBtn: "Pay with Card / 300+ Coins (NOWPayments)",
+  donateCryptoKofiBtn: "Tip on Ko-fi",
+  donateFooterThanks: "Thank you for supporting independent open-source development.",
 } as const;
 
 export type DictKey = keyof typeof enDict;
