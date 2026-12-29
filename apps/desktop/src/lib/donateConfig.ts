@@ -74,3 +74,7 @@ export const VND_DONATE_TIERS: readonly VndDonateTier[] = [
 export function formatVndAmount(amount: number): string {
   return `${Math.round(amount).toLocaleString("vi-VN")}₫`;
 }
+
+export function formatShortVnd(amount: number): string {
+  return `${Math.round(amount / 1000).toLocaleString("vi-VN")}K`;
+}

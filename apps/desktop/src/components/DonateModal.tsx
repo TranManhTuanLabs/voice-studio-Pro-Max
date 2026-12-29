@@ -23,6 +23,7 @@ import { useDonateModalStore } from "../lib/donate";
 import {
   DONATE_CONFIG,
   type DonateTierId,
+  formatShortVnd,
   formatVndAmount,
   VND_DONATE_TIERS,
 } from "../lib/donateConfig";
@@ -89,20 +90,22 @@ export function DonateModal() {
   const [activeTab, setActiveTab] = useState<DonateTab>(() =>
     locale === "vi" ? "vnd" : "crypto",
   );
-  const [selectedTierId, setSelectedTierId] = useState<DonateTierId>("cafe");
+  const [selectedTierId, setSelectedTierId] = useState<DonateTierId | null>(null);
   const [customAmountRaw, setCustomAmountRaw] = useState("");
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setActiveTab(locale === "vi" ? "vnd" : "crypto");
-      setSelectedTierId("cafe");
+      setSelectedTierId(null);
+      setCustomAmountRaw("");
       setCopiedField(null);
     }
   }, [isOpen, locale]);
 
-  const selectedTier =
-    VND_DONATE_TIERS.find((tier) => tier.id === selectedTierId) ?? VND_DONATE_TIERS[0];
+  const selectedTier = selectedTierId
+    ? VND_DONATE_TIERS.find((tier) => tier.id === selectedTierId) ?? null
+    : null;
 
   const customAmountVnd = useMemo(() => {
     const digits = customAmountRaw.replace(/\D/g, "");
@@ -112,7 +115,13 @@ export function DonateModal() {
   }, [customAmountRaw]);
 
   const effectiveAmountVnd =
-    selectedTier.id === "custom" ? customAmountVnd : selectedTier.amountVnd;
+    selectedTier === null
+      ? null
+      : selectedTier.id === "custom"
+        ? customAmountVnd
+        : selectedTier.amountVnd;
+
+  const effectiveNote = selectedTier ? selectedTier.note : "Ung ho tac gia";
 
   const vietQrPayload = useMemo(
     () =>
@@ -120,9 +129,9 @@ export function DonateModal() {
         bankBin: DONATE_CONFIG.vnd.bankBin,
         accountNumber: DONATE_CONFIG.vnd.accountNumber,
         amountVnd: effectiveAmountVnd,
-        note: selectedTier.note,
+        note: effectiveNote,
       }),
-    [effectiveAmountVnd, selectedTier.note],
+    [effectiveAmountVnd, effectiveNote],
   );
 
   const handleCopy = async (field: string, value: string) => {
@@ -160,7 +169,7 @@ export function DonateModal() {
       }}
     >
       <Modal.Container placement="center" size="lg">
-        <Modal.Dialog className="sm:max-w-xl">
+        <Modal.Dialog className="sm:max-w-[620px]">
           <Modal.CloseTrigger />
 
           <Modal.Header className="flex-row items-center gap-3 pr-6">
@@ -196,7 +205,7 @@ export function DonateModal() {
               </Tabs.ListContainer>
 
               <Tabs.Panel id="vnd" className="space-y-3.5 pt-3.5">
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {VND_DONATE_TIERS.map((tier) => {
                     const active = tier.id === selectedTierId;
                     return (
@@ -204,27 +213,36 @@ export function DonateModal() {
                         key={tier.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setSelectedTierId(tier.id)}
-                        className={`flex cursor-pointer flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        onClick={() =>
+                          setSelectedTierId((prev) => (prev === tier.id ? null : tier.id))
+                        }
+                        className={`flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                           active
                             ? "border-accent bg-accent/10 text-foreground"
                             : "border-separator bg-surface-secondary/50 text-foreground hover:bg-surface-secondary"
                         }`}
                       >
-                        <div className="flex w-full items-center justify-between gap-1.5">
-                          <TierIcon
-                            id={tier.id}
-                            className={`h-4 w-4 shrink-0 ${active ? "text-accent" : "text-muted"}`}
-                          />
-                          {tier.amountVnd !== null ? (
-                            <span className="font-mono text-xs font-semibold tabular-nums text-accent">
-                              {formatVndAmount(tier.amountVnd)}
-                            </span>
-                          ) : null}
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                              active ? "bg-accent/15 text-accent" : "bg-surface text-muted"
+                            }`}
+                          >
+                            <TierIcon id={tier.id} className="h-3.5 w-3.5" />
+                          </span>
+                          <span className="truncate text-xs font-medium leading-tight">
+                            {t(tier.labelKey)}
+                          </span>
                         </div>
-                        <span className="text-xs font-medium leading-snug">
-                          {t(tier.labelKey)}
-                        </span>
+                        {tier.amountVnd !== null ? (
+                          <span
+                            className={`shrink-0 font-mono text-xs font-semibold tabular-nums ${
+                              active ? "text-accent" : "text-muted"
+                            }`}
+                          >
+                            {formatShortVnd(tier.amountVnd)}
+                          </span>
+                        ) : null}
                       </button>
                     );
                   })}
@@ -321,7 +339,7 @@ export function DonateModal() {
                       <span className="shrink-0 text-muted">{t("donateTransferNoteLabel")}</span>
                       <div className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate font-mono text-[11px] text-foreground select-text">
-                          {selectedTier.note}
+                          {effectiveNote}
                         </span>
                         <Button
                           isIconOnly
@@ -329,7 +347,7 @@ export function DonateModal() {
                           variant="ghost"
                           aria-label={t("donateCopyBtn")}
                           onPress={() => {
-                            void handleCopy("note", selectedTier.note);
+                            void handleCopy("note", effectiveNote);
                           }}
                           className="h-7 w-7 min-w-7 shrink-0 rounded-md"
                         >
