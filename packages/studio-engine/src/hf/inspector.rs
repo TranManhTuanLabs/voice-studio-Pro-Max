@@ -75,6 +75,8 @@ const SUPPORTED_TRANSFORMERS_STT_MODEL_TYPES: &[&str] = &[
     "seamless_m4t_v2",
     "moonshine",
     "granite_speech",
+    "cohere_asr_v2",
+    "cohere_asr",
     "mms",
 ];
 const SUPPORTED_TRANSFORMERS_MUSIC_MODEL_TYPES: &[&str] = &["musicgen", "musicgen_melody"];
@@ -137,6 +139,11 @@ fn curated_recipe(repo_id: &str) -> Option<(&'static str, &'static str, bool)> {
         | "ggml-org/whisper.cpp" => Some(("stt", "faster-whisper", false)),
         "telegrammessenger/tinyasr" | "telegrammessenger/tinyasr#full" => {
             Some(("stt", "tinyasr", false))
+        }
+        "mlx-community/cohere-transcribe-2.0-nano-8bit"
+        | "mlx-community/cohere-transcribe-2.0-8bit" => Some(("stt", "mlx-audio", false)),
+        "coherelabs/cohere-transcribe-2.0-nano" | "coherelabs/cohere-transcribe-2.0" => {
+            Some(("stt", "transformers", false))
         }
         "swivid/f5-tts" | "hynt/f5-tts-vietnamese-vivoice" => Some(("tts", "f5-tts", true)),
         "mlx-community/f5-tts-mlx" => Some(("tts", "mlx-audio", true)),
@@ -374,7 +381,7 @@ pub fn classify_task(
         .and_then(Value::as_str)
         .unwrap_or("")
         .to_ascii_lowercase();
-    if ["whisper", "wav2vec2", "hubert", "parakeet", "sensevoice"]
+    if ["whisper", "wav2vec2", "hubert", "parakeet", "sensevoice", "cohere_asr"]
         .iter()
         .any(|k| model_type.contains(k))
     {
@@ -527,6 +534,12 @@ pub fn select_driver(
         || has_ggml_whisper
     {
         push_front(&mut candidates, "faster-whisper");
+    } else if model_type.starts_with("cohere_asr") || lowered_repo.contains("cohere-transcribe") {
+        if is_mlx && has_mlx {
+            push_front(&mut candidates, "mlx-audio");
+        } else if !is_mlx && !is_gguf_only && !is_onnx_only {
+            push_front(&mut candidates, "transformers");
+        }
     } else if (lowered_repo.contains("qwen3-tts")
         || lowered_repo.contains("gwen-tts")
         || model_type == "qwen3_tts")
@@ -1515,5 +1528,74 @@ mod tests {
             super::classify_task("TelegramMessenger/TinyASR#full", None, &[], &serde_json::json!({})),
             "stt"
         );
+    }
+
+    #[test]
+    fn routes_cohere_transcribe_v2_curated_and_community_repos() {
+        let mlx_hw = crate::hardware::HardwareProfile {
+            os: "darwin".to_string(),
+            arch: "arm64".to_string(),
+            accelerators: vec!["mlx".to_string(), "mps".to_string(), "cpu".to_string()],
+            preferred_device: "mps".to_string(),
+            preferred_drivers: vec![],
+            total_ram_bytes: 16 * 1024 * 1024 * 1024,
+            available_ram_bytes: 12 * 1024 * 1024 * 1024,
+            vram_bytes: None,
+            cuda_compute_cap: None,
+            recommended_slot_mode: "dual".to_string(),
+        };
+        let cuda_hw = crate::hardware::HardwareProfile {
+            os: "windows".to_string(),
+            arch: "x86_64".to_string(),
+            accelerators: vec!["cuda".to_string(), "cpu".to_string()],
+            preferred_device: "cuda".to_string(),
+            preferred_drivers: vec![],
+            total_ram_bytes: 32 * 1024 * 1024 * 1024,
+            available_ram_bytes: 24 * 1024 * 1024 * 1024,
+            vram_bytes: Some(8 * 1024 * 1024 * 1024),
+            cuda_compute_cap: Some((8, 6)),
+            recommended_slot_mode: "dual".to_string(),
+        };
+        let cfg = serde_json::json!({ "model_type": "cohere_asr_v2" });
+        let files = vec!["config.json".to_string(), "model.safetensors".to_string()];
+
+        for repo in [
+            "mlx-community/cohere-transcribe-2.0-nano-8bit",
+            "mlx-community/cohere-transcribe-2.0-8bit",
+        ] {
+            assert_eq!(super::classify_task(repo, None, &[], &cfg), "stt");
+            let (driver, _) = super::select_driver(repo, &files, &["mlx".to_string()], &cfg, &mlx_hw);
+            assert_eq!(driver, "mlx-audio", "expected mlx-audio for {repo}");
+        }
+
+        for repo in [
+            "CohereLabs/cohere-transcribe-2.0-nano",
+            "CohereLabs/cohere-transcribe-2.0",
+        ] {
+            assert_eq!(super::classify_task(repo, None, &[], &cfg), "stt");
+            let (driver, _) = super::select_driver(repo, &files, &[], &cfg, &cuda_hw);
+            assert_eq!(driver, "transformers", "expected transformers for {repo}");
+        }
+
+        let (community_mlx, _) = super::select_driver(
+            "someone/my-cohere-transcribe-2.0-mlx",
+            &files,
+            &["mlx".to_string()],
+            &cfg,
+            &mlx_hw,
+        );
+        assert_eq!(community_mlx, "mlx-audio");
+
+        let (community_pt, _) = super::select_driver(
+            "someone/my-cohere-transcribe-2.0-finetune",
+            &files,
+            &[],
+            &cfg,
+            &cuda_hw,
+        );
+        assert_eq!(community_pt, "transformers");
+
+        assert!(super::SUPPORTED_TRANSFORMERS_STT_MODEL_TYPES.contains(&"cohere_asr_v2"));
+        assert!(super::SUPPORTED_TRANSFORMERS_STT_MODEL_TYPES.contains(&"cohere_asr"));
     }
 }

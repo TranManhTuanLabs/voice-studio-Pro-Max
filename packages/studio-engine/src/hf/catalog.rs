@@ -1346,6 +1346,110 @@ pub const CURATED_CATALOG: &[CatalogModelEntry] = &[
         github_url: Some("https://github.com/dkaraush/tinyasr"),
     },
     CatalogModelEntry {
+        repo_id: "mlx-community/cohere-transcribe-2.0-nano-8bit",
+        name: "Cohere Transcribe 2.0 Nano · MLX 8-bit",
+        task_type: "stt",
+        recommended_driver: "mlx-audio",
+        summary_vi: "Nhận diện giọng nói 450M siêu nhanh trên Apple Silicon (Apache-2.0, 14 ngôn ngữ gồm tiếng Việt), timestamps từng từ 10ms, chế độ nguyên văn/sạch & tự chia đoạn dài >35s.",
+        summary_en: "Fast 450M Apache-2.0 STT on Apple Silicon MLX (14 languages incl. Vietnamese) with 10ms word timestamps, verbatim/clean mode & auto-chunking past 35s.",
+        languages: &["VI", "EN", "ZH", "JA", "KO", "FR", "DE", "ES", "IT", "PT", "NL", "PL", "AR", "EL"],
+        capabilities: &["fast"],
+        estimated_disk_bytes: 542 * MIB,
+        estimated_ram_bytes: 700 * MIB,
+        featured: true,
+        requires_tasks: &[],
+        allow_patterns: &[],
+        required_accelerators: &["mlx"],
+        hide_if_accelerators: &[],
+        excluded_os: &[],
+        tags: &["automatic-speech-recognition", "mlx", "cohere-transcribe"],
+        aliases: &[],
+        github_url: Some("https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"),
+    },
+    CatalogModelEntry {
+        repo_id: "mlx-community/cohere-transcribe-2.0-8bit",
+        name: "Cohere Transcribe 2.0 (2B) · MLX 8-bit",
+        task_type: "stt",
+        recommended_driver: "mlx-audio",
+        summary_vi: "Bản 2B độ chính xác cao trên Apple Silicon (Apache-2.0, 14 ngôn ngữ gồm tiếng Việt), timestamps từng từ 10ms, chế độ nguyên văn/sạch & tự chia đoạn dài >35s.",
+        summary_en: "High-accuracy 2B Apache-2.0 STT on Apple Silicon MLX (14 languages incl. Vietnamese) with 10ms word timestamps, verbatim/clean mode & auto-chunking past 35s.",
+        languages: &["VI", "EN", "ZH", "JA", "KO", "FR", "DE", "ES", "IT", "PT", "NL", "PL", "AR", "EL"],
+        capabilities: &[],
+        estimated_disk_bytes: 2_460 * MIB,
+        estimated_ram_bytes: 3 * GIB,
+        featured: false,
+        requires_tasks: &[],
+        allow_patterns: &[],
+        required_accelerators: &["mlx"],
+        hide_if_accelerators: &[],
+        excluded_os: &[],
+        tags: &["automatic-speech-recognition", "mlx", "cohere-transcribe"],
+        aliases: &[],
+        github_url: Some("https://huggingface.co/CohereLabs/cohere-transcribe-2.0"),
+    },
+    CatalogModelEntry {
+        repo_id: "CohereLabs/cohere-transcribe-2.0-nano",
+        name: "Cohere Transcribe 2.0 Nano · 450M",
+        task_type: "stt",
+        recommended_driver: "transformers",
+        summary_vi: "Nhận diện giọng nói 450M Apache-2.0 cho Windows/Linux (CUDA/CPU), 14 ngôn ngữ gồm tiếng Việt, timestamps từng từ 10ms, chế độ nguyên văn/sạch & tự chia đoạn >35s.",
+        summary_en: "Compact 450M Apache-2.0 STT for CUDA/CPU (14 languages incl. Vietnamese) with 10ms word timestamps, verbatim/clean mode & auto-chunking past 35s.",
+        languages: &["VI", "EN", "ZH", "JA", "KO", "FR", "DE", "ES", "IT", "PT", "NL", "PL", "AR", "EL"],
+        capabilities: &["fast"],
+        estimated_disk_bytes: 880 * MIB,
+        estimated_ram_bytes: 1_600 * MIB,
+        featured: true,
+        requires_tasks: &[],
+        allow_patterns: &[
+            "*.safetensors",
+            "config.json",
+            "generation_config.json",
+            "processor_config.json",
+            "special_tokens_map.json",
+            "chat_template.jinja",
+            "tokenizer*",
+            "alignment_tokenizer/*",
+            "README.md",
+        ],
+        required_accelerators: &[],
+        hide_if_accelerators: &["mlx"],
+        excluded_os: &[],
+        tags: &["automatic-speech-recognition", "transformers", "cohere-transcribe"],
+        aliases: &[],
+        github_url: Some("https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"),
+    },
+    CatalogModelEntry {
+        repo_id: "CohereLabs/cohere-transcribe-2.0",
+        name: "Cohere Transcribe 2.0 · 2B",
+        task_type: "stt",
+        recommended_driver: "transformers",
+        summary_vi: "Bản 2B độ chính xác cao Apache-2.0 cho Windows/Linux (CUDA/CPU), 14 ngôn ngữ gồm tiếng Việt, timestamps từng từ 10ms, chế độ nguyên văn/sạch & tự chia đoạn >35s.",
+        summary_en: "High-accuracy 2B Apache-2.0 STT for CUDA/CPU (14 languages incl. Vietnamese) with 10ms word timestamps, verbatim/clean mode & auto-chunking past 35s.",
+        languages: &["VI", "EN", "ZH", "JA", "KO", "FR", "DE", "ES", "IT", "PT", "NL", "PL", "AR", "EL"],
+        capabilities: &[],
+        estimated_disk_bytes: 4_100 * MIB,
+        estimated_ram_bytes: 5_600 * MIB,
+        featured: false,
+        requires_tasks: &[],
+        allow_patterns: &[
+            "*.safetensors",
+            "config.json",
+            "generation_config.json",
+            "processor_config.json",
+            "special_tokens_map.json",
+            "chat_template.jinja",
+            "tokenizer*",
+            "alignment_tokenizer/*",
+            "README.md",
+        ],
+        required_accelerators: &[],
+        hide_if_accelerators: &["mlx"],
+        excluded_os: &[],
+        tags: &["automatic-speech-recognition", "transformers", "cohere-transcribe"],
+        aliases: &[],
+        github_url: Some("https://huggingface.co/CohereLabs/cohere-transcribe-2.0"),
+    },
+    CatalogModelEntry {
         repo_id: "ggerganov/whisper.cpp",
         name: "Whisper Large v3 Turbo · GGML",
         task_type: "stt",
@@ -2149,6 +2253,8 @@ pub fn resolve_model_family(repo_id: &str, driver_id: &str) -> (&'static str, &'
         ("audio-separator", "Audio Separator")
     } else if repo.contains("vevo") || driver == "amphion-vevo" {
         ("vevo", "Vevo")
+    } else if repo.contains("cohere-transcribe") || repo.contains("cohere_asr") {
+        ("cohere-transcribe", "Cohere Transcribe 2")
     } else {
         ("other", "Other")
     }
@@ -2995,5 +3101,81 @@ mod tests {
         assert!(is_allowed_file("models/am.tzf.gz", full.allow_patterns));
         assert!(!is_allowed_file("checkpoints/float32/model.safetensors", core.allow_patterns));
         assert!(!is_allowed_file("checkpoints/float32/model.safetensors", full.allow_patterns));
+    }
+
+    #[test]
+    fn cohere_transcribe_v2_family_hardware_visibility_and_patterns() {
+        use super::{find_catalog_entry, get_compatible_catalog, resolve_model_family};
+        use crate::hf::downloader::is_allowed_file;
+
+        let mlx_hw = HardwareProfile {
+            os: "darwin".to_string(),
+            arch: "arm64".to_string(),
+            accelerators: vec!["mlx".to_string(), "mps".to_string(), "cpu".to_string()],
+            preferred_device: "mps".to_string(),
+            preferred_drivers: vec![],
+            total_ram_bytes: 16 * 1024 * 1024 * 1024,
+            available_ram_bytes: 12 * 1024 * 1024 * 1024,
+            vram_bytes: None,
+            cuda_compute_cap: None,
+            recommended_slot_mode: "dual".to_string(),
+        };
+        let win_hw = HardwareProfile {
+            os: "windows".to_string(),
+            arch: "x86_64".to_string(),
+            accelerators: vec!["cuda".to_string(), "cpu".to_string()],
+            preferred_device: "cuda".to_string(),
+            preferred_drivers: vec![],
+            total_ram_bytes: 32 * 1024 * 1024 * 1024,
+            available_ram_bytes: 24 * 1024 * 1024 * 1024,
+            vram_bytes: Some(8 * 1024 * 1024 * 1024),
+            cuda_compute_cap: Some((8, 6)),
+            recommended_slot_mode: "dual".to_string(),
+        };
+
+        let repos = [
+            "mlx-community/cohere-transcribe-2.0-nano-8bit",
+            "mlx-community/cohere-transcribe-2.0-8bit",
+            "CohereLabs/cohere-transcribe-2.0-nano",
+            "CohereLabs/cohere-transcribe-2.0",
+        ];
+        for repo in repos {
+            let entry = find_catalog_entry(repo).expect("catalog entry should exist");
+            assert_eq!(entry.task_type, "stt");
+            assert_eq!(
+                resolve_model_family(entry.repo_id, entry.recommended_driver),
+                ("cohere-transcribe", "Cohere Transcribe 2")
+            );
+        }
+
+        let mlx_visible: Vec<String> = get_compatible_catalog(&mlx_hw, Some("stt"), false)
+            .into_iter()
+            .filter_map(|v| v.get("repo_id").and_then(serde_json::Value::as_str).map(str::to_string))
+            .filter(|id| repos.contains(&id.as_str()))
+            .collect();
+        assert_eq!(mlx_visible.len(), 2);
+        assert!(mlx_visible.contains(&"mlx-community/cohere-transcribe-2.0-nano-8bit".to_string()));
+        assert!(mlx_visible.contains(&"mlx-community/cohere-transcribe-2.0-8bit".to_string()));
+
+        let win_visible: Vec<String> = get_compatible_catalog(&win_hw, Some("stt"), false)
+            .into_iter()
+            .filter_map(|v| v.get("repo_id").and_then(serde_json::Value::as_str).map(str::to_string))
+            .filter(|id| repos.contains(&id.as_str()))
+            .collect();
+        assert_eq!(win_visible.len(), 2);
+        assert!(win_visible.contains(&"CohereLabs/cohere-transcribe-2.0-nano".to_string()));
+        assert!(win_visible.contains(&"CohereLabs/cohere-transcribe-2.0".to_string()));
+
+        for repo in [
+            "CohereLabs/cohere-transcribe-2.0-nano",
+            "CohereLabs/cohere-transcribe-2.0",
+        ] {
+            let entry = find_catalog_entry(repo).expect("official entry");
+            assert!(is_allowed_file("model.safetensors", entry.allow_patterns));
+            assert!(is_allowed_file("config.json", entry.allow_patterns));
+            assert!(is_allowed_file("alignment_tokenizer/tokenizer.json", entry.allow_patterns));
+            assert!(!is_allowed_file("tests/audio/en.wav", entry.allow_patterns));
+            assert!(!is_allowed_file("assets/benchmark.png", entry.allow_patterns));
+        }
     }
 }
