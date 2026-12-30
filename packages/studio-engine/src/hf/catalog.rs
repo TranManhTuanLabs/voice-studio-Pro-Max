@@ -39,6 +39,7 @@ const CPU_OFFLOADABLE_DRIVERS: &[&str] = &[
     "vieneu-tts",
     "onnx-gguf",
     "faster-whisper",
+    "tinyasr",
     "kokoro",
     "zerotts",
     "supertonic",
@@ -1285,6 +1286,66 @@ pub const CURATED_CATALOG: &[CatalogModelEntry] = &[
         github_url: Some("https://github.com/microsoft/VibeVoice"),
     },
     CatalogModelEntry {
+        repo_id: "TelegramMessenger/TinyASR",
+        name: "TinyASR · Core (12 Languages)",
+        task_type: "stt",
+        recommended_driver: "tinyasr",
+        summary_vi: "Nhận diện giọng nói thuần Rust siêu nhẹ (~35 MB/ngôn ngữ, ~120 MB RAM), tiếng Việt rất chuẩn, kèm dấu câu, timestamps & Silero VAD. Gói Core gồm 12 ngôn ngữ chính.",
+        summary_en: "Ultra-light pure Rust INT4 Zipformer STT (~120 MB RAM, up to 155x realtime) with punctuation, word timestamps, Silero VAD & auto language ID. Core pack covers 12 major languages.",
+        languages: &["VI", "EN", "ZH", "JA", "KO", "FR", "DE", "ES", "IT", "PT", "RU", "UK"],
+        capabilities: &["fast"],
+        estimated_disk_bytes: 250 * MIB,
+        estimated_ram_bytes: 160 * MIB,
+        featured: true,
+        requires_tasks: &[],
+        allow_patterns: &[
+            "models/vi.tzf.gz",
+            "models/en-es-it-pt.tzf.gz",
+            "models/en-ru-uk.tzf.gz",
+            "models/zh.tzf.gz",
+            "models/ja.tzf.gz",
+            "models/ko.tzf.gz",
+            "models/fr-de.tzf.gz",
+            "models/silero_vad.onnx.gz",
+            "models/tinylid.bin.gz",
+            "models/tinypar.tpar.gz",
+            "README.md",
+        ],
+        required_accelerators: &[],
+        hide_if_accelerators: &[],
+        excluded_os: &[],
+        tags: &["automatic-speech-recognition", "tinyasr"],
+        aliases: &[],
+        github_url: Some("https://github.com/dkaraush/tinyasr"),
+    },
+    CatalogModelEntry {
+        repo_id: "TelegramMessenger/TinyASR#full",
+        name: "TinyASR · Full (75 Languages)",
+        task_type: "stt",
+        recommended_driver: "tinyasr",
+        summary_vi: "Trọn bộ 75 ngôn ngữ TinyASR thuần Rust chạy 100% offline (38 gói ngôn ngữ INT4 + nhận diện ngôn ngữ tinylid + Silero VAD).",
+        summary_en: "Complete 75-language offline TinyASR bundle in pure Rust (all 38 INT4 packs + 78-language tinylid + Silero VAD).",
+        languages: &["VI", "EN", "ZH", "JA", "KO", "FR", "DE", "ES", "75 languages"],
+        capabilities: &["fast"],
+        estimated_disk_bytes: 1_380 * MIB,
+        estimated_ram_bytes: 200 * MIB,
+        featured: false,
+        requires_tasks: &[],
+        allow_patterns: &[
+            "models/*.tzf.gz",
+            "models/silero_vad.onnx.gz",
+            "models/tinylid.bin.gz",
+            "models/tinypar.tpar.gz",
+            "README.md",
+        ],
+        required_accelerators: &[],
+        hide_if_accelerators: &[],
+        excluded_os: &[],
+        tags: &["automatic-speech-recognition", "tinyasr"],
+        aliases: &[],
+        github_url: Some("https://github.com/dkaraush/tinyasr"),
+    },
+    CatalogModelEntry {
         repo_id: "ggerganov/whisper.cpp",
         name: "Whisper Large v3 Turbo · GGML",
         task_type: "stt",
@@ -2001,6 +2062,8 @@ pub fn detect_native_runtime_hint(
         && (repo.contains("whisper.cpp") || repo.contains("ggml") || has_tag("ggml"))
     {
         Some("whisper")
+    } else if driver == "tinyasr" || repo.contains("tinyasr") || has_tag("tinyasr") {
+        Some("tinyasr")
     } else {
         None
     }
@@ -2068,6 +2131,8 @@ pub fn resolve_model_family(repo_id: &str, driver_id: &str) -> (&'static str, &'
         ("vibevoice", "VibeVoice")
     } else if repo.contains("libra-tts") || driver == "libra-tts" {
         ("libra-tts", "Libra-TTS")
+    } else if repo.contains("tinyasr") || driver == "tinyasr" {
+        ("tinyasr", "TinyASR")
     } else if repo.contains("whisper") || driver == "faster-whisper" {
         ("whisper", "Whisper")
     } else if repo.contains("ace-step") || driver == "ace-step" {
@@ -2902,5 +2967,33 @@ mod tests {
             ))
         );
         assert_eq!(catalog_gated_requirement("pnnbao-ump/VieNeu-TTS-v3-Turbo"), None);
+    }
+
+    #[test]
+    fn tinyasr_core_and_full_variants_have_distinct_patterns_and_native_hint() {
+        use super::{
+            detect_native_runtime_hint, find_catalog_entry, resolve_model_family,
+        };
+        use crate::hf::downloader::is_allowed_file;
+
+        let core = find_catalog_entry("TelegramMessenger/TinyASR").expect("core entry");
+        let full = find_catalog_entry("TelegramMessenger/TinyASR#full").expect("full entry");
+
+        assert_eq!(resolve_model_family(core.repo_id, core.recommended_driver).0, "tinyasr");
+        assert_eq!(resolve_model_family(full.repo_id, full.recommended_driver).0, "tinyasr");
+        assert_eq!(
+            detect_native_runtime_hint(core.repo_id, core.recommended_driver, &[]),
+            Some("tinyasr")
+        );
+        assert_eq!(
+            detect_native_runtime_hint(full.repo_id, full.recommended_driver, &[]),
+            Some("tinyasr")
+        );
+
+        assert!(is_allowed_file("models/vi.tzf.gz", core.allow_patterns));
+        assert!(!is_allowed_file("models/am.tzf.gz", core.allow_patterns));
+        assert!(is_allowed_file("models/am.tzf.gz", full.allow_patterns));
+        assert!(!is_allowed_file("checkpoints/float32/model.safetensors", core.allow_patterns));
+        assert!(!is_allowed_file("checkpoints/float32/model.safetensors", full.allow_patterns));
     }
 }

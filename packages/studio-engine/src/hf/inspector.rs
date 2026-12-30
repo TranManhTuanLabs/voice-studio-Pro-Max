@@ -17,10 +17,11 @@ use crate::hf::catalog::{
 use crate::hf::downloader::is_allowed_file;
 
 pub const WEIGHT_EXTENSIONS: &[&str] = &[
-    ".safetensors", ".onnx", ".onnx_data", ".gguf", ".bin", ".pt", ".ckpt", ".pth",
+    ".safetensors", ".onnx", ".onnx_data", ".gguf", ".bin", ".pt", ".ckpt", ".pth", ".tzf",
+    ".tzf.gz",
 ];
 pub const CACHE_WEIGHT_EXTENSIONS: &[&str] = &[
-    ".safetensors", ".onnx", ".gguf", ".bin", ".pt", ".ckpt", ".pth", ".th",
+    ".safetensors", ".onnx", ".gguf", ".bin", ".pt", ".ckpt", ".pth", ".th", ".tzf", ".tzf.gz",
 ];
 const PICKLE_EXTENSIONS: &[&str] = &[".bin", ".pt", ".ckpt", ".pth"];
 pub const NON_WEIGHT_AUX_FILENAMES: &[&str] = &[
@@ -134,6 +135,9 @@ fn curated_recipe(repo_id: &str) -> Option<(&'static str, &'static str, bool)> {
         "systran/faster-whisper-large-v3"
         | "ggerganov/whisper.cpp"
         | "ggml-org/whisper.cpp" => Some(("stt", "faster-whisper", false)),
+        "telegrammessenger/tinyasr" | "telegrammessenger/tinyasr#full" => {
+            Some(("stt", "tinyasr", false))
+        }
         "swivid/f5-tts" | "hynt/f5-tts-vietnamese-vivoice" => Some(("tts", "f5-tts", true)),
         "mlx-community/f5-tts-mlx" => Some(("tts", "mlx-audio", true)),
         "mlx-community/orpheus-3b-0.1-ft-4bit" => Some(("tts", "mlx-audio", false)),
@@ -243,7 +247,13 @@ pub fn resolve_hf_endpoint(configured: Option<&str>) -> String {
         .unwrap_or_else(|| "https://huggingface.co".to_string())
 }
 
-/// Extract canonical `owner/repo` from a Hugging Face repo ID or URL.
+/// Return the upstream Hugging Face `owner/repo` ID with any local `#variant` suffix stripped.
+#[must_use]
+pub fn upstream_hf_repo_id(repo_id: &str) -> &str {
+    repo_id.split('#').next().unwrap_or(repo_id)
+}
+
+/// Extract canonical `owner/repo` (optionally preserving `#variant`) from a Hugging Face repo ID or URL.
 pub fn normalize_repo_id(raw: &str) -> Result<String, AppError> {
     let text = raw.trim();
     if text.is_empty() {
@@ -251,8 +261,14 @@ pub fn normalize_repo_id(raw: &str) -> Result<String, AppError> {
             "Repository ID or URL cannot be empty".into(),
         ));
     }
-    let candidate = if text.starts_with("http://") || text.starts_with("https://") {
-        let without_scheme = text.split_once("://").map(|(_, r)| r).unwrap_or("");
+    let valid_part = |s: &str| {
+        !s.is_empty()
+            && s.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+    };
+    let (candidate_base, variant) = if text.starts_with("http://") || text.starts_with("https://") {
+        let without_frag = text.split('#').next().unwrap_or(text);
+        let without_scheme = without_frag.split_once("://").map(|(_, r)| r).unwrap_or("");
         let (host, path) = without_scheme
             .split_once('/')
             .unwrap_or((without_scheme, ""));
@@ -267,27 +283,35 @@ pub fn normalize_repo_id(raw: &str) -> Result<String, AppError> {
                 "Invalid Hugging Face URL: {raw}"
             )));
         }
-        format!("{}/{}", parts[0], parts[1])
+        (format!("{}/{}", parts[0], parts[1]), None)
     } else {
-        text.trim_matches('/').to_string()
+        let trimmed = text.trim_matches('/');
+        if let Some((base, var)) = trimmed.split_once('#') {
+            if !valid_part(var) {
+                return Err(AppError::BadRequest(format!(
+                    "Invalid Hugging Face variant suffix: {raw}"
+                )));
+            }
+            (base.to_string(), Some(var.to_string()))
+        } else {
+            (trimmed.to_string(), None)
+        }
     };
 
-    let Some((owner, repo)) = candidate.split_once('/') else {
+    let Some((owner, repo)) = candidate_base.split_once('/') else {
         return Err(AppError::BadRequest(format!(
             "Expected 'owner/repo' format, got: {raw}"
         )));
-    };
-    let valid_part = |s: &str| {
-        !s.is_empty()
-            && s.chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
     };
     if repo.contains('/') || !valid_part(owner) || !valid_part(repo) {
         return Err(AppError::BadRequest(format!(
             "Expected 'owner/repo' format, got: {raw}"
         )));
     }
-    Ok(candidate)
+    Ok(match variant {
+        Some(v) => format!("{owner}/{repo}#{v}"),
+        None => format!("{owner}/{repo}"),
+    })
 }
 
 /// Classify a Hugging Face repo into `tts`, `stt`, `music`, `stem`, `svc`, or `unknown`.
@@ -447,6 +471,9 @@ pub fn select_driver(
             && !lowered_tags.contains("safetensors")
             && !lowered_tags.contains("gguf")
     };
+    let has_tinyasr = lowered_files
+        .iter()
+        .any(|f| f.ends_with(".tzf") || f.ends_with(".tzf.gz"));
     let has_ggml_whisper = lowered_files.iter().any(|f| {
         let leaf = f.rsplit('/').next().unwrap_or(f);
         leaf.starts_with("ggml-") && leaf.ends_with(".bin")
@@ -493,6 +520,8 @@ pub fn select_driver(
         push_front(&mut candidates, "zerotts");
     } else if lowered_repo.contains("supertonic") && !is_mlx && !is_gguf_only {
         push_front(&mut candidates, "supertonic");
+    } else if lowered_repo.contains("tinyasr") || has_tinyasr {
+        push_front(&mut candidates, "tinyasr");
     } else if lowered_repo.contains("faster-whisper")
         || lowered_repo.contains("whisper.cpp")
         || has_ggml_whisper
@@ -734,7 +763,9 @@ pub async fn inspect_repo(
         return Ok(cached_res.clone());
     }
 
-    let url = format!("{base}/api/models/{repo_id}?blobs=true");
+    let upstream_id = upstream_hf_repo_id(&repo_id);
+    let variant = repo_id.split_once('#').map(|(_, v)| v);
+    let url = format!("{base}/api/models/{upstream_id}?blobs=true");
     let backoff_ms = [1000_u64, 2500_u64];
     let mut attempt = 0_usize;
     let resp = loop {
@@ -788,11 +819,15 @@ pub async fn inspect_repo(
         .await
         .map_err(|e| AppError::Internal(format!("Invalid HF model JSON: {e}")))?;
 
-    let resolved_id = info
+    let resolved_upstream = info
         .get("id")
         .and_then(Value::as_str)
-        .unwrap_or(&repo_id)
+        .unwrap_or(upstream_id)
         .to_string();
+    let resolved_id = match variant {
+        Some(v) => format!("{resolved_upstream}#{v}"),
+        None => resolved_upstream.clone(),
+    };
     let revision_sha = info
         .get("sha")
         .and_then(Value::as_str)
@@ -860,7 +895,7 @@ pub async fn inspect_repo(
 
     let mut config_data = json!({});
     if filenames.iter().any(|f| f == "config.json") {
-        let cfg_url = format!("{base}/{resolved_id}/resolve/{revision_sha}/config.json");
+        let cfg_url = format!("{base}/{resolved_upstream}/resolve/{revision_sha}/config.json");
         let mut cfg_req = client.get(&cfg_url);
         if let Some(tok) = hf_token.map(str::trim).filter(|s| !s.is_empty()) {
             cfg_req = cfg_req.bearer_auth(tok);
@@ -1442,5 +1477,43 @@ mod tests {
             &hw,
         );
         assert_eq!(driver, "vieneu-tts");
+    }
+
+    #[test]
+    fn normalize_and_route_tinyasr_variant_repo_ids() {
+        assert_eq!(
+            super::normalize_repo_id("TelegramMessenger/TinyASR#full").unwrap(),
+            "TelegramMessenger/TinyASR#full"
+        );
+        assert_eq!(
+            super::upstream_hf_repo_id("TelegramMessenger/TinyASR#full"),
+            "TelegramMessenger/TinyASR"
+        );
+        assert!(super::normalize_repo_id("TelegramMessenger/TinyASR#bad/var").is_err());
+
+        let hw = crate::hardware::HardwareProfile {
+            os: "macos".to_string(),
+            arch: "aarch64".to_string(),
+            accelerators: vec!["mlx".to_string(), "cpu".to_string()],
+            preferred_device: "mlx".to_string(),
+            preferred_drivers: vec![],
+            total_ram_bytes: 16 * 1024 * 1024 * 1024,
+            available_ram_bytes: 12 * 1024 * 1024 * 1024,
+            vram_bytes: None,
+            cuda_compute_cap: None,
+            recommended_slot_mode: "dual".to_string(),
+        };
+        let (driver, _) = super::select_driver(
+            "TelegramMessenger/TinyASR#full",
+            &["models/vi.tzf.gz".to_string(), "models/silero_vad.onnx.gz".to_string()],
+            &[],
+            &serde_json::json!({}),
+            &hw,
+        );
+        assert_eq!(driver, "tinyasr");
+        assert_eq!(
+            super::classify_task("TelegramMessenger/TinyASR#full", None, &[], &serde_json::json!({})),
+            "stt"
+        );
     }
 }

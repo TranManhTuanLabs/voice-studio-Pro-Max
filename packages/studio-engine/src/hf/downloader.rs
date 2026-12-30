@@ -26,7 +26,7 @@ use crate::hf::inspector::{
     CACHE_WEIGHT_EXTENSIONS, HFInspectResult, HFSibling, NON_WEIGHT_AUX_FILENAMES,
     build_security_report, classify_task, inspect_repo, is_auxiliary_audio_repo,
     is_supported_mlx_audio_config, is_supported_transformers_config, resolve_hf_endpoint,
-    select_driver, sibling_fingerprint,
+    select_driver, sibling_fingerprint, upstream_hf_repo_id,
 };
 use crate::inference::{acquire_driver_worker, can_python_adapter_load_format};
 use crate::model_voices::sync_model_preset_voices;
@@ -628,7 +628,9 @@ pub async fn download_repo_snapshot(
         let incomplete = PathBuf::from(format!("{}.incomplete", target.display()));
         let url = format!(
             "{base}/{}/resolve/{}/{}",
-            inspect.repo_id, inspect.revision_sha, sib.rfilename
+            upstream_hf_repo_id(&inspect.repo_id),
+            inspect.revision_sha,
+            sib.rfilename
         );
         let build_req = |range_start: u64| {
             let mut r = client.get(&url);

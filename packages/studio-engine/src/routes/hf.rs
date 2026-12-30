@@ -249,7 +249,10 @@ async fn get_cached_hf_metrics(
                     if rl_flag.load(Ordering::Acquire) {
                         return None;
                     }
-                    let url = format!("{base_url}/api/models/{repo_id}");
+                    let url = format!(
+                        "{base_url}/api/models/{}",
+                        crate::hf::inspector::upstream_hf_repo_id(&repo_id)
+                    );
                     let mut req = cli.get(&url).timeout(Duration::from_secs(3));
                     if let Some(t) = tok.as_deref().filter(|s| !s.trim().is_empty()) {
                         req = req.bearer_auth(t.trim());

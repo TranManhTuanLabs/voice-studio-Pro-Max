@@ -12,6 +12,7 @@
  *   - apps/desktop/src-tauri/binaries/vs-worker-onnx-<triple>[.exe]
  *   - apps/desktop/src-tauri/binaries/vs-worker-whisper-<triple>[.exe]
  *   - apps/desktop/src-tauri/binaries/vs-worker-gguf-<triple>[.exe]
+ *   - apps/desktop/src-tauri/binaries/vs-worker-tinyasr-<triple>[.exe]
  */
 
 import { spawnSync } from "node:child_process";
@@ -27,7 +28,12 @@ const TAURI_DIR = path.join(REPO_ROOT, "apps/desktop/src-tauri");
 const BINARIES_DIR = path.join(TAURI_DIR, "binaries");
 const RESOURCES_DIR = path.join(TAURI_DIR, "resources");
 const CACHE_ROOT = path.join(REPO_ROOT, ".cache/bundle-bins");
-const NATIVE_WORKER_BINS = ["vs-worker-onnx", "vs-worker-whisper", "vs-worker-gguf"];
+const NATIVE_WORKER_BINS = [
+  "vs-worker-onnx",
+  "vs-worker-whisper",
+  "vs-worker-gguf",
+  "vs-worker-tinyasr",
+];
 
 const SUPPORTED_TARGETS = new Set([
   "aarch64-apple-darwin",

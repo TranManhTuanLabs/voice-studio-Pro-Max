@@ -52,7 +52,7 @@
 
 ## Key Highlights & Practical Benefits
 
-- **64 Curated One-Click Models (9 Native Rust) + Any Hugging Face Model:** Ready-to-install catalog spanning **52 TTS**, **7 STT**, **3 Music**, **1 Stem Separation**, and **1 Voice Conversion** across **33 drivers**. Nine core models (*VieNeu-TTS v3 Turbo & 0.3B Q4 GGUF, Supertonic 3, ZeroTTS, Kokoro 82M ONNX, KittenTTS v0.8 Nano & Mini, Paradee-8M v1.3, Whisper.cpp*) run on compiled **Native Rust workers** — zero Python/PyTorch setup and near-instant load even on CPU-only machines.
+- **66 Curated One-Click Models (11 Native Rust) + Any Hugging Face Model:** Ready-to-install catalog spanning **52 TTS**, **9 STT**, **3 Music**, **1 Stem Separation**, and **1 Voice Conversion** across **34 drivers**. Eleven core models (*VieNeu-TTS v3 Turbo & 0.3B Q4 GGUF, Supertonic 3, ZeroTTS, Kokoro 82M ONNX, KittenTTS v0.8 Nano & Mini, Paradee-8M v1.3, TinyASR Core & Full, Whisper.cpp*) run on compiled **Native Rust workers** — zero Python/PyTorch setup and near-instant load even on CPU-only machines.
 - **215+ Built-In Preset Voices:** Instant multilingual and 3-region Vietnamese voices out of the box — **XTTS-v2 (58)**, **Kokoro 82M (54)**, **VibeVoice Realtime (21)**, **Kyutai Pocket TTS (14)**, **Supertonic 3 (10)**, **viXTTS (10)**, **Qwen3 CustomVoice (9)**, **KittenTTS (8)**, **Paradee-8M (8)**, **Libra-TTS (8)**, **Orpheus 3B (8)**, plus **VieNeu-TTS** and **ZeroTTS** regional Vietnamese presets.
 - **600+ Speech Languages (TTS, STT & Lyrics):** Synthesize speech in **600+ languages** via *OmniVoice 0.6B*, **80+ languages** via *Fish Audio (Drama 3 / S2 Pro)*, **31 languages** natively via *Supertonic 3 ONNX* and *MOSS-TTS v1.5*, **30 languages** via *VoxCPM2*, **23 languages** via *Chatterbox Multilingual* & *Audio8 TTS*, and **16–20 languages** via *Libra-TTS*, *XTTS-v2*, and *MOSS-TTS Nano*, plus dedicated Vietnamese models (*VieNeu-TTS*, *ZeroTTS*, *OmniVoice Vietnamese*, *Gwen-TTS*, *F5-TTS ViVoice*, *viXTTS*). Transcribe **99 languages** with *Whisper* (**50+** with *VibeVoice-ASR*) and generate lyrics-driven songs in **50+ languages** with *ACE-Step 1.5* — all inside a **7-language desktop UI** (`EN`, `VI`, `ZH`, `JA`, `KO`, `FR`, `ES`).
 - **19 Expression Tags + Natural Pacing (Studio, REST API & MCP):** Insert inline sounds (`[laugh]`, `[chuckle]`, `[gasp]`, `[cough]`, `[sigh]`, `[groan]`, `[sniff]`, `[shush]`, `[clear throat]`), delivery styles (`[angry]`, `[crying]`, `[dramatic]`, `[fear]`, `[happy]`, `[narration]`, `[sarcastic]`, `[surprised]`, `[whispering]`, `[advertisement]`), and exact pauses (`[pause Xs]`). Tags are automatically mapped to each model's native syntax and exposed per-voice through **REST API & MCP** so AI agents can direct lifelike, expressive speech.
@@ -70,7 +70,7 @@
 
 ## Supported AI Models & Hardware
 
-Voice Studio Pro Max ships with **64 curated, hardware-scored presets** across **33 drivers** (**52 TTS**, **7 STT**, **3 Music**, **1 Stem Separation**, **1 Voice Conversion** — including **9 Native Rust** models), **215+ built-in preset voices**, and broad multilingual coverage (**600+ TTS languages**, **99 STT languages**, and **50+ music lyric languages**) plus universal Hugging Face repository inspection.
+Voice Studio Pro Max ships with **66 curated, hardware-scored presets** across **34 drivers** (**52 TTS**, **9 STT**, **3 Music**, **1 Stem Separation**, **1 Voice Conversion** — including **11 Native Rust** models), **215+ built-in preset voices**, and broad multilingual coverage (**600+ TTS languages**, **99 STT languages**, and **50+ music lyric languages**) plus universal Hugging Face repository inspection.
 
 ### Curated Models (One-Click Install)
 
@@ -102,10 +102,11 @@ Voice Studio Pro Max ships with **64 curated, hardware-scored presets** across *
 | **LuxTTS** *(`YatharthS/LuxTTS`)* | Ultra-fast 48 kHz CPU-friendly English zero-shot cloning (ZipVoice distilled) | — | `luxtts` | ~1.8 GB |
 | **Coqui XTTS-v2 & viXTTS** *(CPML Non-Commercial)* | 17–18 languages (incl. VI), **58 built-in speakers (`XTTS-v2`) / 10 VI presets (`viXTTS`)**, 6s zero-shot cloning | — | `coqui-tts` | ~3.2 GB |
 
-#### Speech-to-Text (STT) — 7 Models
+#### Speech-to-Text (STT) — 9 Models
 
 | Model | Highlight Capabilities | Driver / Runtime | Est. RAM |
 | :--- | :--- | :--- | :--- |
+| **TinyASR** *(`Core` 12 langs ~250 MB / `Full` 75 langs ~1.38 GB)* | ⚡ **Native Rust** (pure Rust INT4 Zipformer, Apache-2.0), up to 155× RT, strong Vietnamese (6.2% CV17 WER), punctuation, word timestamps, Silero VAD & 78-lang `tinylid` | `tinyasr` (`vs-worker-tinyasr`) | ~160–200 MB |
 | **Whisper Large v3 Turbo · GGML** *(`ggerganov/whisper.cpp`)* | ⚡ **Native Rust**, instant `mmap` load (~548 MB disk), ideal for Global Dictation | `faster-whisper` (`vs-worker-whisper`) | ~1.2 GB |
 | **Whisper Large v3 Turbo** *(MLX / Transformers)* | High-speed 99-language transcription & English translation | `mlx-audio` / `transformers` | ~3.0 GB |
 | **Faster-Whisper** *(Large v3 / Small)* | High-precision long-form transcription, subtitles & dictation | `faster-whisper` | ~1.2–4.9 GB |
@@ -145,7 +146,7 @@ Cloud AI voice platforms charge recurring monthly fees, enforce strict character
 | :--- | :--- | :--- | :--- |
 | **Pricing & Quotas** | **100% Free & Unlimited** (Apache-2.0) | Monthly subscriptions + character caps | Free, often abandoned or fragmented |
 | **Privacy & Ownership** | **100% Local-First** — audio never leaves your device | Uploads voice samples & scripts to cloud | Local, rarely hardened for LAN/API |
-| **Model Freedom** | **64 curated + any Hugging Face model** + custom adapters | Locked to vendor proprietary models | Usually hardcoded to 1 model |
+| **Model Freedom** | **66 curated + any Hugging Face model** + custom adapters | Locked to vendor proprietary models | Usually hardcoded to 1 model |
 | **Execution Engine** | **Native Rust ONNX/GGUF/Whisper workers** + isolated `uv` venvs | N/A | Heavy Python runtime & `torch`/CUDA breakage |
 | **End-to-End Studio** | TTS, Clone, Design, STT, Dubbing, Dialogue, M4B, Music, DAW | TTS + basic dubbing (extra cost) | Single-prompt WAV output only |
 | **AI Agent & SDK Ready** | **Drop-in OpenAI `/v1/*` API + Streamable HTTP & `stdio` MCP** | Proprietary SDKs + API billing | Rare or non-standard |

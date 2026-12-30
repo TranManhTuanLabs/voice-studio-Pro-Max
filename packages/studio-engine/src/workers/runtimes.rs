@@ -50,6 +50,7 @@ pub enum ModelFormat {
     Onnx,
     Gguf,
     GgmlWhisper,
+    TinyAsr,
     CTranslate2,
     PyTorch,
     Unknown,
@@ -121,6 +122,9 @@ pub fn detect_local_model_format(model_dir: &Path) -> ModelFormat {
             .map(str::to_ascii_lowercase)
             .unwrap_or_default();
 
+        if lower_name.ends_with(".tzf") || lower_name.ends_with(".tzf.gz") {
+            return ModelFormat::TinyAsr;
+        }
         if ext == "gguf" && !is_audiocpp_gguf(path) {
             return ModelFormat::Gguf;
         }
@@ -267,9 +271,13 @@ pub fn is_format_compatible_with_native_binary(binary_name: &str, fmt: ModelForm
         "vs-worker-onnx" => fmt == ModelFormat::Onnx,
         "vs-worker-whisper" => fmt == ModelFormat::GgmlWhisper,
         "vs-worker-gguf" => fmt == ModelFormat::Gguf,
+        "vs-worker-tinyasr" => fmt == ModelFormat::TinyAsr,
         _ => matches!(
             fmt,
-            ModelFormat::Onnx | ModelFormat::Gguf | ModelFormat::GgmlWhisper
+            ModelFormat::Onnx
+                | ModelFormat::Gguf
+                | ModelFormat::GgmlWhisper
+                | ModelFormat::TinyAsr
         ),
     }
 }
@@ -983,6 +991,22 @@ mod tests {
             "vs-worker-gguf",
             llama_fmt
         ));
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn detect_local_model_format_identifies_tinyasr_over_silero_onnx() {
+        let root = env::temp_dir().join(format!("vs_rt_tinyasr_{}", Uuid::new_v4().simple()));
+        let models_dir = root.join("models");
+        fs::create_dir_all(&models_dir).unwrap();
+        fs::write(models_dir.join("vi.tzf.gz"), b"tzf").unwrap();
+        fs::write(models_dir.join("silero_vad.onnx"), b"onnx").unwrap();
+
+        let fmt = detect_local_model_format(&root);
+        assert_eq!(fmt, ModelFormat::TinyAsr);
+        assert!(is_format_compatible_with_native_binary("vs-worker-tinyasr", fmt));
+        assert!(!is_format_compatible_with_native_binary("vs-worker-onnx", fmt));
 
         let _ = fs::remove_dir_all(&root);
     }
